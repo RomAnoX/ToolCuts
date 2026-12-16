@@ -12,7 +12,9 @@ const applyTheme = () => {
 const save = () => tiny.store.set('tools', tools);
 const saveSettings = () => tiny.store.set('settings', settings);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const favicon = (url) => `https://www.google.com/s2/favicons?sz=64&domain=${new URL(url).hostname}`;
+const favicon = (url) => `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(new URL(url).origin)}`;
+const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+const monogram = (name) => (name.match(/[\p{L}\p{N}]/u)?.[0] ?? '?').toUpperCase();
 // "example.com" -> "https://example.com"; null if not a valid URL
 function normalizeUrl(input) {
   let url = input.trim();
@@ -35,7 +37,8 @@ function iconHtml(t) {
   const i = t.icon;
   const inner = !i ? `<img src="${esc(favicon(t.url))}" alt="">`
     : /^https?:\/\//i.test(i) ? `<img src="${esc(i)}" alt="">` : esc(i);
-  return `<div class="plate">${inner}</div>`;
+  const mono = !i ? ` data-m="${esc(monogram(t.name))}" style="--h:${hue(new URL(t.url).hostname)}"` : '';
+  return `<div class="plate"${mono}>${inner}</div>`;
 }
 
 const HERO = `<div class="hero"><img src="logo.png" alt="">
@@ -50,10 +53,11 @@ function render() {
   $('vList').setAttribute('aria-pressed', list);
   if (!tools.length) { $('grid').innerHTML = HERO; return; }
   $('grid').innerHTML = tools.map((t, i) =>
-    `<div class="item${isOpen(t) ? ' open' : ''}" data-i="${i}" tabindex="0" role="button" draggable="true" title="${esc(t.description || t.url)}">` +
+    `<div class="item${isOpen(t) ? ' open' : ''}" data-i="${i}" draggable="true">` +
+    `<button class="tile" data-open="${i}" title="${esc(t.name + ' · ' + new URL(t.url).host + (t.description ? '\n' + t.description : ''))}">` +
     `${iconHtml(t)}<span class="text"><span class="name">${esc(t.name)}</span>` +
     `<span class="tdesc">${esc(t.description || '')}</span></span>`+ `<span class="host">${esc(new URL(t.url).host)}</span>` +
-    `<span class="badge">Open</span>` +
+    `${isOpen(t) ? '<span class="sr">(open)</span>' : ''}<span class="badge" aria-hidden="true">Open</span></button>` +
     (isOpen(t) ? `<button class="closewin" data-close="${i}" title="Close tool" aria-label="Close ${esc(t.name)}">${icon('x')}</button>` : '') +
     `<div class="ctl"><button class="copy" data-copy="${i}" title="Copy URL" aria-label="Copy URL of ${esc(t.name)}">${icon('copy')}</button>` +
     `<button class="cfg" data-cfg="${i}" title="Configure" aria-label="Configure ${esc(t.name)}">${icon('settings')}</button>` +
@@ -97,33 +101,41 @@ $('grid').onclick = (e) => {
     $('cfgErr').textContent = '';
     return $('cfgDlg').showModal();
   }
-  const item = e.target.closest('.item');
-  if (item) openTool(tools[+item.dataset.i]);
-};
-
-// Enter/Space on a focused item opens it (inner buttons keep their own behavior)
-$('grid').onkeydown = (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) {
-    e.preventDefault(); openTool(tools[+e.target.dataset.i]);
-  }
+  const tile = e.target.closest('.tile');
+  if (tile) openTool(tools[+tile.dataset.open]);
 };
 
 // drag to reorder
 let dragFrom = null;
 $('grid').ondragstart = (e) => { const it = e.target.closest('.item'); if (it) { dragFrom = +it.dataset.i; e.dataTransfer.effectAllowed = 'move'; } };
-$('grid').ondragover = (e) => { if (dragFrom != null) { e.preventDefault(); } };
+const clearDrop = () => document.querySelector('.dragover')?.classList.remove('dragover');
+$('grid').ondragover = (e) => {
+  if (dragFrom == null) return;
+  e.preventDefault();
+  const it = e.target.closest('.item');
+  if (!it?.classList.contains('dragover')) { clearDrop(); it?.classList.add('dragover'); }
+};
 $('grid').ondrop = (e) => {
+  clearDrop();
   const it = e.target.closest('.item');
   if (dragFrom == null || !it) return;
   e.preventDefault();
   tools.splice(+it.dataset.i, 0, tools.splice(dragFrom, 1)[0]);
   dragFrom = null; save(); render();
 };
-$('grid').ondragend = () => { dragFrom = null; };
+$('grid').ondragend = () => { dragFrom = null; clearDrop(); };
 
-// broken icon (offline / no favicon) -> default icon; error doesn't bubble, so capture
+// no usable icon -> monogram plate (or the link icon for custom image URLs). error doesn't bubble, so capture.
+// Google answers unknown sites with a 16px globe (even on 404), so a tiny favicon counts as "none".
+const toMono = (plate) => { plate.classList.add('mono'); plate.textContent = plate.dataset.m; };
 document.addEventListener('error', (e) => {
-  if (e.target.tagName === 'IMG' && e.target.closest('.plate')) e.target.outerHTML = icon('link');
+  const plate = e.target.tagName === 'IMG' && e.target.closest('.plate');
+  if (!plate) return;
+  if (plate.dataset.m) toMono(plate); else e.target.outerHTML = icon('link');
+}, true);
+document.addEventListener('load', (e) => {
+  const plate = e.target.tagName === 'IMG' && e.target.closest('.plate[data-m]');
+  if (plate && e.target.naturalWidth <= 16) toMono(plate);
 }, true);
 
 // dialogs: Cancel closes without submitting
@@ -167,7 +179,7 @@ $('cfgForm').onsubmit = (e) => {
   e.preventDefault();
   const url = normalizeUrl($('cfgUrl').value);
   if (!url) { $('cfgErr').textContent = 'Invalid URL'; return; }
-  editing.name = $('cfgName').value.trim();
+  editing.name = $('cfgName').value.trim() || new URL(url).hostname.replace(/^www\./, '');
   editing.url = url;
   editing.description = $('cfgDesc').value.trim();
   editing.icon = $('cfgIcon').value.trim();
@@ -178,11 +190,12 @@ $('cfgForm').onsubmit = (e) => {
 // search palette (⌘K / Ctrl+K)
 function renderResults() {
   const q = $('q').value.trim().toLowerCase();
-  results = tools.filter((t) => (t.name + ' ' + t.url).toLowerCase().includes(q));
+  results = tools.filter((t) => (t.name + ' ' + t.url + ' ' + (t.description || '')).toLowerCase().includes(q));
   sel = Math.min(sel, Math.max(results.length - 1, 0));
   $('results').innerHTML = results.length
     ? results.map((t, i) => `<li data-r="${i}" class="${i === sel ? 'sel' : ''}">${iconHtml(t)}<span>${esc(t.name)}</span><small>${esc(new URL(t.url).host)}</small></li>`).join('')
     : `<li class="empty">No tools match "${esc($('q').value)}"</li>`;
+  $('results').children[sel]?.scrollIntoView({ block: 'nearest' });
 }
 function openPalette() { $('q').value = ''; sel = 0; renderResults(); $('palette').showModal(); }
 function launchSelected() {

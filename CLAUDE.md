@@ -3,7 +3,7 @@
 A small macOS desktop app that keeps web tools (URLs) on a board of shortcut boxes. Clicking a box opens that URL in its own native window. Built on **tinyjs** (txiki.js backend + native WKWebView window, no Electron, no HTTP server).
 
 - Repo: https://github.com/RomAnoX/ToolCuts (branch `main`, MIT)
-- Releases: `v0.1.0` (first), `v0.2.0` (theme setting, trash icon, close button for open tools). Each has a universal DMG attached to its GitHub Release.
+- Releases: `v0.1.0` (first), `v0.2.0` (theme setting, trash icon, close button for open tools), `v0.3.0` (contrast and accessibility fixes, monogram tiles for sites without a favicon, polish). Each has a universal DMG attached to its GitHub Release.
 - Before changing anything tinyjs-related, read `.claude/skills/tinyjs/SKILL.md` and the files in `.claude/skills/tinyjs/references/` (api.md, platforms.md, recipes.md, release.md). `.agents/skills/tinyjs/` is an identical copy for other agent tools.
 
 ## Commands
@@ -66,11 +66,12 @@ types/               tinyjs type definitions (from the scaffold)
 
 ## Gotchas learned the hard way
 
+- Each board item is `.item` (div, draggable) holding one `button.tile` (opens the tool, `data-open`) plus sibling control buttons. Never nest buttons in a `role=button` div. Colors: `--accent-fill`/`--accent-text` (AA) for fills/text, `--accent` only for the ring; `--ok` is darkened in light theme for contrast.
 - Click targets can be the `<svg>`/`<path>` inside a button. Use `e.target.closest('[data-del],[data-cfg],[data-copy]')`, never `e.target.dataset` directly.
 - When extracting Lucide SVGs, a naive regex copied the outer `<svg>` too. The result was nested SVGs that swallowed the button label text. `icons.js` was regenerated correctly; keep the "inner markup only" rule and the `assert '<svg' not in inner` check if scripting this again.
 - `<dialog>` forms: Cancel buttons are `type="button"` with a click handler calling `close()`; add and configure forms use `preventDefault` and close manually after validating. Calling `showModal()` on an already-open dialog throws, so the menu handler skips when any `dialog[open]` exists.
 - Never declare a top-level `chrome` identifier in frontend code (WebView2 parse error); the tinyjs SKILL covers this.
-- The Google favicon service returns a generic globe for sites with no favicon (that is a successful image, so the 🔗/link fallback does not trigger).
+- The Google favicon service (`faviconV2`) returns a 16px globe for sites with no favicon, even on a 404 (the browser still renders it, so `error` does not fire). A `load` listener treats `naturalWidth <= 16` as "no icon" and swaps in a monogram plate (first letter, hue hashed from the hostname). Custom image URLs that fail still fall back to the Lucide `link` icon.
 
 ## Verifying changes
 
@@ -82,7 +83,7 @@ types/               tinyjs type definitions (from the scaffold)
 
 ## State and open items
 
-- Done: board, smart add, configure dialog (name, URL, description, icon, fetch description), settings (confirm-on-delete), grid/list views, theme setting (system/light/dark), search palette, ⌘N/⌘K, copy URL, drag reorder, open-state indicator, empty-state hero, README with screenshots, `v0.1.0` and `v0.2.0` releases (universal, ad-hoc signed). Release flow: bump `version` in tinyjs.json, `tinyjs build --universal --dmg`, verify, commit and push, then `gh release create vX.Y.Z dist/ToolCuts-X.Y.Z.dmg`.
+- Done: board, smart add, configure dialog (name, URL, description, icon, fetch description), settings (confirm-on-delete), grid/list views, theme setting (system/light/dark), search palette, ⌘N/⌘K, copy URL, drag reorder, open-state indicator, empty-state hero, README with screenshots, `v0.1.0`, `v0.2.0` and `v0.3.0` releases (universal, ad-hoc signed). Release flow: bump `version` in tinyjs.json, `tinyjs build --universal --dmg`, verify, commit and push, then `gh release create vX.Y.Z dist/ToolCuts-X.Y.Z.dmg`.
 - **Not notarized.** The owner has no Apple Developer account yet. Users get a Gatekeeper warning; the README and release notes document right-click → Open and `xattr -dr com.apple.quarantine`. To fix: enroll in the Apple Developer Program, create a "Developer ID Application" certificate, run `xcrun notarytool store-credentials`, set `signIdentity` and `notarize.profile` in tinyjs.json, then `tinyjs build --universal --dmg && tinyjs notarize --universal --dmg`, and remove the workaround text.
 - **Bundle id is still the placeholder `com.example.toolcuts`.** It keys users' saved data and is baked into signing, so change it (e.g. `com.romanox.toolcuts`) before many people install, or they will lose their tools on the switch. Requires a new release.
 - Unverified assumptions to check when convenient: which window receives a menu click when several windows are open (⌘N/⌘K only act in the dashboard).
