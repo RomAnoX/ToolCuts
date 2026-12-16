@@ -1,0 +1,52 @@
+src/main.js
+  s_6c44e84004c384::t_e2bc67042db49e 2,7-8
+src/frontend/icons.js
+  s_6c44e84004c384::t_9583fd38e43350 3-5
+src/frontend/style.css
+  s_6c44e84004c384::t_e6c945c6d020dd 43-46,79-80,97,142-149
+  s_6c44e84004c384::t_f93d9169031941 133-141
+  s_6c44e84004c384::t_74a07e2885d18b 98-99,161-166
+src/frontend/app.js
+  s_6c44e84004c384::t_22b24fe63f6cd6 285,304,314
+  s_6c44e84004c384::t_74a07e2885d18b 58-59,133,135-142,275-276
+  s_6c44e84004c384::t_40ceb3e3f161f8 309
+  s_6c44e84004c384::t_e6c945c6d020dd 31-43,87,96-97,99-102,245-248,279,286-287,291-294,297-298,319-320
+  s_6c44e84004c384::t_2e1f39796d4191 61-71,73-78,81,98,360
+  s_6c44e84004c384::t_7afade2d498508 72,273-274,359
+  s_6c44e84004c384::t_f93d9169031941 121-129,131,134,143-210,219,225
+  s_6c44e84004c384::t_e2bc67042db49e 106-107
+  s_6c44e84004c384::t_b06f51d55df864 130,132
+  s_6c44e84004c384::t_e9ef15ae164a20 60
+tinyjs.json
+  s_6c44e84004c384::t_29565b541145b1 6
+src/frontend/index.html
+  s_6c44e84004c384::t_e6c945c6d020dd 22-23,31,46
+  s_6c44e84004c384::t_f93d9169031941 21
+  s_6c44e84004c384::t_74a07e2885d18b 17,30,43,47,56,64
+README.md
+  s_6c44e84004c384::t_29565b541145b1 23-26,45-49
+CLAUDE.md
+  s_6c44e84004c384::t_a49ad669000500 25,44
+  s_6c44e84004c384::t_ec36c82e3ca124 40,48,94
+  s_6c44e84004c384::t_ed3cbe8132bf29 41,50
+  s_6c44e84004c384::t_a0deef2ca795fd 54
+  s_6c44e84004c384::t_29565b541145b1 6,90
+  s_6c44e84004c384::t_1c811a5d0de4a9 52-53
+  s_6c44e84004c384::t_11a399f6aa1903 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bd70fc94c3df6b2f9fedba3085caca7a1da1eb69",
+  "prompts": {},
+  "sessions": {
+    "s_6c44e84004c384": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "27bf8e9a-f350-4be6-9a17-7077a1201a56",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Ulises Acosta <ulises.xsoft@gmail.com>"
+    }
+  }
+}
