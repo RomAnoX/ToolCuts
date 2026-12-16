@@ -20,8 +20,10 @@ ToolCuts turns the websites you reach for every day (encoders, generators, dashb
 - **Configure each tool.** Edit the name, URL, description and icon (emoji, image URL, or the site's favicon). Offline or missing favicons fall back to a default icon.
 - **Grid or list view.** The list view shows each tool's description under its name.
 - **Quick search.** Press `⌘K` to filter your tools and open one with Enter.
-- **Keyboard friendly.** `⌘N` adds a tool, and every box can be reached with Tab and opened with Enter.
-- **Copy a tool's URL** with one click, and drag boxes to reorder them.
+- **Keyboard friendly.** `⌘N` adds a tool, `⌘,` opens Settings, `⌘1`–`⌘9` launch your first nine tools, and every box can be reached with Tab and opened with Enter.
+- **Groups.** Give tools an optional group (Work, Fun, …) and the board shows one section per group.
+- **Right-click menu.** Open, copy the URL, configure, move or remove a tool without hunting for hover controls.
+- **Copy a tool's URL** with one click, and reorder boxes by dragging them or with `⌥`+arrow keys. A tool that is already open is brought to the front instead of opening twice.
 - **Safe deletes.** Optionally ask for confirmation before removing a tool (Settings).
 - **Theme.** Match your computer's light/dark appearance, or force Light or Dark (Settings).
 
@@ -40,7 +42,11 @@ ToolCuts turns the websites you reach for every day (encoders, generators, dashb
 | Copy a tool's URL | Hover the box and click the copy icon |
 | Close an open tool | Click the × on its box (shown while the tool is open) |
 | Remove a tool | Hover the box and click the red trash icon |
-| Reorder | Drag a box or row onto another |
+| Context menu | Right-click a box (or press the context-menu key on a focused one) |
+| Reorder | Drag a box or row onto another, or focus it and press `⌥`+arrow keys |
+| Group tools | Set the Group field when adding or configuring a tool |
+| Launch by number | `⌘1`–`⌘9` open the first nine tools in board order |
+| Settings | The gear icon or `⌘,` |
 | Switch view | Grid / list toggle in the header |
 
 Your tools and settings are stored locally with the tinyjs store. Nothing is sent anywhere except the requests that fetch each page's title and description, and the favicon lookup (Google's favicon service).
